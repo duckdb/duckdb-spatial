@@ -9198,7 +9198,9 @@ struct VertexAggFunctionBase {
 			    sgl::geometry geom;
 			    lstate.Deserialize(blob, geom);
 
-			    if (geom.is_empty()) {
+			    // A collection of empty parts (e.g. MULTIPOINT (EMPTY)) has parts but no vertices, so count the
+			    // vertices, as ST_IsEmpty does, or the result is the initial value
+			    if (sgl::ops::get_total_vertex_count(geom) == 0) {
 				    return nullopt;
 			    }
 			    if (OP::ORDINATE == VertexOrdinate::Z && !geom.has_z()) {
