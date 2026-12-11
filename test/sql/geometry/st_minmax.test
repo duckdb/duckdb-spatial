@@ -1,0 +1,32 @@
+require spatial
+
+# Test ST_XMin, ST_XMax, ST_YMin, ST_YMax, ST_ZMin, ST_ZMax, ST_MMin and ST_MMax for geometry types
+
+statement ok
+CREATE TABLE t1 (id INT, geom GEOMETRY)
+
+statement ok
+INSERT INTO t1 VALUES
+    (1, ST_GeomFromText('MULTIPOINT ZM ((1 -2 3 4), (-5 6 -7 8))')),
+    (2, ST_GeomFromText('POINT EMPTY')),
+    (3, ST_GeomFromText('MULTIPOINT (EMPTY)')),
+    (4, ST_GeomFromText('MULTIPOLYGON (EMPTY, EMPTY)')),
+    (5, ST_GeomFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)')),
+    (6, ST_GeomFromText('GEOMETRYCOLLECTION ZM (POINT ZM EMPTY)')),
+    (7, ST_GeomFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))')),
+    (8, NULL)
+
+# Geometries without vertices have no extent, even when they have (empty) parts
+query IIIIIIIII
+SELECT id, ST_XMin(geom), ST_XMax(geom), ST_YMin(geom), ST_YMax(geom),
+    ST_ZMin(geom), ST_ZMax(geom), ST_MMin(geom), ST_MMax(geom)
+FROM t1 ORDER BY id
+----
+1	-5.0	1.0	-2.0	6.0	-7.0	3.0	4.0	8.0
+2	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+3	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+4	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+5	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+6	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
+7	1.0	1.0	2.0	2.0	NULL	NULL	NULL	NULL
+8	NULL	NULL	NULL	NULL	NULL	NULL	NULL	NULL
